@@ -27,7 +27,7 @@ La CI (`.github/workflows/ci.yml`) lance lint, tests, expo-doctor et export. Il 
 - **Stockage** : ne pas renommer les clés `scanapp:*:v1` ni changer la forme des données sans migration. Ne rien modifier tant que `ready` (3e valeur de `usePersistedList`) est faux, sinon les données sont perdues.
 - **Listes** : `isbn13` est l'identifiant. Passer par les fonctions de `utils/`, avec une mise à jour fonctionnelle (`setStock((s) => ...)`).
 - **Saisie manuelle** (`book.manual`) : jamais écrasée par une recherche en ligne, sauf `force = true`.
-- **Recherches** : `fetchBookInfo` renvoie `null` si le livre est introuvable et lève une erreur si une source n'a pas répondu ; garder la distinction. Après un `await`, vérifier `requestId` avant de modifier la fiche.
+- **Recherches** : `fetchBookInfo` renvoie `null` si le livre est introuvable et lève une erreur si une source n'a pas répondu ; garder la distinction. Après un `await`, vérifier `requestId` avant de modifier l'affichage (`setLookup`) ; dans `loadBook`, le livre trouvé est enregistré même si l'écran a changé.
 - **Caméra** : `onBarcodeScanned` se déclenche en rafale ; conserver `locked` et `SAME_BOOK_GAP_MS`. Les callbacks lisent `stockRef` / `historyRef`.
 - **Couvertures** : enregistrer un chemin relatif (`coverFile`), car le chemin absolu change sur iOS après une mise à jour.
 
