@@ -22,6 +22,12 @@ jobs:
 
       - run: npm ci
 
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test -- --ci
+
       - name: Expo doctor
         run: npx expo-doctor
 

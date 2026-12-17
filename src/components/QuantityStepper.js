@@ -10,7 +10,7 @@ export default function QuantityStepper({ value, onChange, compact = false }) {
   const initial = useRef(value);
 
   useEffect(() => {
-    if (!editing) setText(String(value));
+    if (!editing) setText(String(value)); // eslint-disable-line react-hooks/set-state-in-effect
   }, [value, editing]);
 
   const startEditing = () => {

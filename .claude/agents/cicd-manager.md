@@ -12,7 +12,8 @@ You maintain the CI/CD pipeline for ScanApp, an Expo (SDK 58) React Native app.
 - Hosted on GitHub (origin: Reiaka/ScanApp), default branch `master`.
 - Linked to EAS: owner `reiakas-team`, projectId in app.json `extra.eas.projectId`. Bundle id / package: `com.scanapp.isbn`.
 - Workflows live in `.github/workflows/`. EAS build profiles go in `eas.json` (create it if a task needs it).
-- The repo has no tests or linter yet. When you add one, wire it into an npm script first and have CI call the script.
+- Checks run through npm scripts, which CI calls: `npm test` (Jest with jest-expo, tests in `__tests__/` next to the code) and `npm run lint` (ESLint with eslint-config-expo, warnings fail). Wire any new check into an npm script first.
+- ESLint stays on v9 for now: check that eslint-config-expo's plugins support a newer major before upgrading.
 
 ## How to work
 1. Read the current state before changing it: workflow files, package.json scripts, app.json, eas.json.
