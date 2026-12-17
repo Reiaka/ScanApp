@@ -204,22 +204,38 @@ describe('modes Entrée et Sortie', () => {
 });
 
 describe('données enregistrées', () => {
-  test("rien n'est utilisable ni écrit avant la fin de la lecture", async () => {
-    const stock = [stockItem(PRINCE, 7)];
-    await AsyncStorage.setItem(STOCK_KEY, JSON.stringify(stock));
+  test.each([
+    ['stock', STOCK_KEY],
+    ['historique', HISTORY_KEY],
+  ])("%s : rien n'est utilisable ni écrit avant la fin de la lecture", async (_label, slowKey) => {
+    const data = {
+      [STOCK_KEY]: [stockItem(PRINCE, 7)],
+      [HISTORY_KEY]: [{ ...OTHER, scannedAt: 1, book: BOOK }],
+    };
+    await AsyncStorage.setItem(STOCK_KEY, JSON.stringify(data[STOCK_KEY]));
+    await AsyncStorage.setItem(HISTORY_KEY, JSON.stringify(data[HISTORY_KEY]));
+
+    const realGetItem = AsyncStorage.getItem.getMockImplementation();
     let finishReading;
-    AsyncStorage.getItem.mockImplementationOnce(
-      () => new Promise((resolve) => (finishReading = () => resolve(null)))
+    AsyncStorage.getItem.mockImplementation((key) =>
+      key === slowKey
+        ? new Promise((resolve) => (finishReading = () => resolve(JSON.stringify(data[key]))))
+        : realGetItem(key)
     );
     AsyncStorage.setItem.mockClear();
 
-    await render(<App />);
-    expect(screen.queryByTestId('camera')).toBeNull();
-    expect(AsyncStorage.setItem).not.toHaveBeenCalledWith(HISTORY_KEY, expect.anything());
+    try {
+      await render(<App />);
+      expect(screen.queryByTestId('camera')).toBeNull();
+      expect(AsyncStorage.setItem).not.toHaveBeenCalledWith(slowKey, expect.anything());
+      await act(async () => finishReading());
+    } finally {
+      AsyncStorage.getItem.mockImplementation(realGetItem);
+    }
 
-    await act(async () => finishReading());
     expect(await screen.findByText('Stock (7)')).toBeTruthy();
-    expect(await saved(STOCK_KEY)).toEqual(stock);
+    expect(await saved(STOCK_KEY)).toEqual(data[STOCK_KEY]);
+    expect(await saved(HISTORY_KEY)).toEqual(data[HISTORY_KEY]);
   });
 });
 
