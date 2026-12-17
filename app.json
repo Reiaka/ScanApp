@@ -1,0 +1,35 @@
+{
+  "expo": {
+    "name": "ScanApp",
+    "slug": "scan-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.scanapp.isbn"
+    },
+    "android": {
+      "package": "com.scanapp.isbn",
+      "permissions": [
+        "android.permission.CAMERA"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "La caméra sert à scanner le code-barres de vos livres pour lire leur ISBN.",
+          "recordAudioAndroid": false
+        }
+      ],
+      "expo-status-bar"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "669a3087-b965-464a-959f-a19feadb7aed"
+      }
+    },
+    "owner": "reiakas-team"
+  }
+}
