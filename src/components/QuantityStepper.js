@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { MAX_QUANTITY } from '../utils/inventory';
 
@@ -6,19 +6,32 @@ import { MAX_QUANTITY } from '../utils/inventory';
 export default function QuantityStepper({ value, onChange, compact = false }) {
   const [text, setText] = useState(String(value));
   const [editing, setEditing] = useState(false);
+  // Quantité à rétablir si le champ est vidé.
+  const initial = useRef(value);
 
   useEffect(() => {
     if (!editing) setText(String(value));
   }, [value, editing]);
 
-  const commit = () => {
-    setEditing(false);
-    const n = parseInt(text, 10);
-    if (Number.isFinite(n) && n !== value) {
-      onChange(Math.min(MAX_QUANTITY, Math.max(0, n)));
-    } else {
-      setText(String(value));
-    }
+  const startEditing = () => {
+    initial.current = value;
+    setEditing(true);
+  };
+
+  // Enregistre à chaque frappe : si l'écran se ferme pendant la saisie, onBlur n'arrive pas.
+  const changeText = (raw) => {
+    const digits = raw.replace(/\D/g, '');
+    setText(digits);
+    const n = digits ? Math.min(MAX_QUANTITY, parseInt(digits, 10)) : initial.current;
+    if (n !== value) onChange(n);
+  };
+
+  // Boutons − / + : le champ peut encore être en cours de saisie, on met aussi son texte à jour.
+  const step = (delta) => {
+    const n = value + delta;
+    initial.current = n;
+    setText(String(n));
+    onChange(n);
   };
 
   const s = compact ? small : regular;
@@ -27,7 +40,7 @@ export default function QuantityStepper({ value, onChange, compact = false }) {
     <View style={styles.row}>
       <Pressable
         style={[styles.btn, s.btn, value <= 0 && styles.disabled]}
-        onPress={() => onChange(value - 1)}
+        onPress={() => step(-1)}
         disabled={value <= 0}
         hitSlop={6}
         accessibilityLabel="Retirer un exemplaire"
@@ -38,10 +51,9 @@ export default function QuantityStepper({ value, onChange, compact = false }) {
       <TextInput
         style={[styles.input, s.input, value === 0 && !editing && styles.zero]}
         value={text}
-        onFocus={() => setEditing(true)}
-        onChangeText={(t) => setText(t.replace(/\D/g, ''))}
-        onBlur={commit}
-        onSubmitEditing={commit}
+        onFocus={startEditing}
+        onChangeText={changeText}
+        onBlur={() => setEditing(false)}
         // Le pavé numérique iOS n'a pas de touche "OK" : on prend un clavier qui en a une.
         keyboardType={Platform.OS === 'ios' ? 'numbers-and-punctuation' : 'number-pad'}
         returnKeyType="done"
@@ -52,7 +64,7 @@ export default function QuantityStepper({ value, onChange, compact = false }) {
 
       <Pressable
         style={[styles.btn, s.btn, value >= MAX_QUANTITY && styles.disabled]}
-        onPress={() => onChange(value + 1)}
+        onPress={() => step(1)}
         disabled={value >= MAX_QUANTITY}
         hitSlop={6}
         accessibilityLabel="Ajouter un exemplaire"

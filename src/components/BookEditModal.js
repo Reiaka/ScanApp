@@ -39,8 +39,8 @@ function formFromBook(book) {
 /**
  * Saisie ou correction des informations d'un livre.
  * onSave(book) reçoit un livre marqué { manual: true, source: 'Saisie manuelle' }.
- * onReset() (optionnel) remet les informations trouvées en ligne ; c'est lui qui supprime
- * la photo enregistrée, une fois la recherche réussie.
+ * onReset() (optionnel) remet les informations trouvées en ligne. La photo enregistrée
+ * est supprimée par App.js quand plus aucun livre ne l'utilise.
  */
 export default function BookEditModal({ visible, isbn13, book, onClose, onSave, onReset }) {
   const insets = useSafeAreaInsets();

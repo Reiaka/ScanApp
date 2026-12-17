@@ -95,6 +95,18 @@ function ScannerApp() {
 
   useEffect(() => () => clearTimeout(toastTimer.current), []);
 
+  // Supprime les photos de couverture qui ne sont plus utilisées ni par l'historique,
+  // ni par le stock, ni par la fiche affichée.
+  const usedCovers = useRef(new Set());
+  useEffect(() => {
+    const books = [...history.map((e) => e.book), ...stock.map((i) => i.book), lookup?.book];
+    const used = new Set(books.map((b) => b?.coverFile).filter(Boolean));
+    usedCovers.current.forEach((file) => {
+      if (!used.has(file)) deleteCoverPhoto(file);
+    });
+    usedCovers.current = used;
+  }, [history, stock, lookup]);
+
   const currentMode = MODES.find((m) => m.key === mode);
 
   const knownBook = (isbn13) =>
@@ -137,7 +149,6 @@ function ScannerApp() {
       // Fiche quittée entre-temps : on garde la saisie (elle a pu être modifiée depuis).
       if (id !== requestId.current) return;
       storeBook(isbn13, online, true);
-      deleteCoverPhoto(manualBook.coverFile);
       setLookup(online ? { status: 'found', book: online } : { status: 'notfound' });
     } catch {
       if (id !== requestId.current) return;
