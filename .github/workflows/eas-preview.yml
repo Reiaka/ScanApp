@@ -1,0 +1,37 @@
+name: EAS Preview Build
+
+# Each run uses EAS build credits, so it never starts on ordinary pushes or PRs.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # A tag or a manual run can point to a commit CI never checked.
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test -- --ci
+
+      # The build runs on EAS; this job only queues it. The log links to the build page.
+      - name: Queue Android preview build (APK)
+        run: npx --yes eas-cli@28 build --platform android --profile preview --non-interactive --no-wait
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
