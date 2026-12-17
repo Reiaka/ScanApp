@@ -16,7 +16,7 @@ npx expo export --platform android --platform ios --output-dir dist   # vérifie
 
 La CI (`.github/workflows/ci.yml`) lance lint, tests, expo-doctor et export.
 
-Builds EAS (`eas.json`) : l'APK `preview` se lance depuis GitHub (Actions > EAS Preview Build), avec un tag `vX.Y.Z`, ou en local avec `npx eas-cli build --platform android --profile preview`. Profils : `development`, `preview`, `production`. Chaque build consomme des crédits : ne pas en lancer sans accord.
+Builds EAS (`eas.json`) : l'APK `preview` se lance depuis GitHub (Actions > EAS Preview Build), avec un tag `vX.Y.Z` (identique à `version` dans `app.json`), ou en local avec `npx eas-cli build --platform android --profile preview`. Profils : `development`, `preview`, `production`. Chaque build consomme des crédits : ne pas en lancer sans accord.
 
 ## Organisation
 
