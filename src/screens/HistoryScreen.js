@@ -1,14 +1,6 @@
-import { useState } from 'react';
-import {
-  Alert,
-  FlatList,
-  Image,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import BookThumb from '../components/BookThumb';
 
 function formatDate(ms) {
   return new Date(ms).toLocaleDateString('fr-FR', {
@@ -18,16 +10,6 @@ function formatDate(ms) {
     hour: '2-digit',
     minute: '2-digit',
   });
-}
-
-function Thumb({ uri }) {
-  const [failed, setFailed] = useState(false);
-  if (!uri || failed) {
-    return <View style={[styles.thumb, styles.thumbEmpty]} />;
-  }
-  return (
-    <Image source={{ uri }} style={styles.thumb} onError={() => setFailed(true)} />
-  );
 }
 
 export default function HistoryScreen({ history, onClose, onOpen, onDelete, onClear }) {
@@ -79,7 +61,7 @@ export default function HistoryScreen({ history, onClose, onOpen, onDelete, onCl
             onPress={() => onOpen(item)}
             onLongPress={() => confirmDelete(item)}
           >
-            <Thumb uri={item.book?.coverUrl} />
+            <BookThumb book={item.book} />
             <View style={styles.rowText}>
               <Text style={styles.title} numberOfLines={2}>
                 {item.book?.title ?? 'Titre inconnu'}
@@ -120,8 +102,6 @@ const styles = StyleSheet.create({
   disabled: { color: '#bbb' },
   row: { flexDirection: 'row', gap: 12, padding: 12, paddingHorizontal: 16 },
   rowPressed: { backgroundColor: '#f3f4f6' },
-  thumb: { width: 44, height: 66, borderRadius: 4, backgroundColor: '#e5e7eb' },
-  thumbEmpty: {},
   rowText: { flex: 1, justifyContent: 'center' },
   title: { fontSize: 16, fontWeight: '600', color: '#111' },
   authors: { fontSize: 14, color: '#444', marginTop: 2 },
