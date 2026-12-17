@@ -19,8 +19,16 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "La caméra sert à scanner le code-barres de vos livres pour lire leur ISBN.",
+          "cameraPermission": "La caméra sert à scanner le code-barres de vos livres et à photographier leur couverture.",
           "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "La caméra sert à scanner le code-barres de vos livres et à photographier leur couverture.",
+          "photosPermission": "L'accès aux photos sert à choisir une image de couverture pour un livre.",
+          "microphonePermission": false
         }
       ],
       "expo-status-bar"

@@ -10,7 +10,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { parseIsbn } from './isbn';
+import { parseIsbn } from '../utils/isbn';
 
 // Fenêtre de saisie manuelle d'un ISBN (10 ou 13 caractères, tirets acceptés).
 export default function ManualEntryModal({ visible, onClose, onSubmit }) {
