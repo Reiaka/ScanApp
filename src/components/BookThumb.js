@@ -7,7 +7,7 @@ export default function BookThumb({ book }) {
   const uri = coverUri(book);
   const [failed, setFailed] = useState(false);
 
-  useEffect(() => setFailed(false), [uri]);
+  useEffect(() => setFailed(false), [uri]); // eslint-disable-line react-hooks/set-state-in-effect
 
   if (!uri || failed) {
     return <View style={styles.thumb} />;

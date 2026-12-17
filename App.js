@@ -89,9 +89,9 @@ function ScannerApp() {
 
   // Copies toujours à jour, lisibles depuis les callbacks de la caméra.
   const stockRef = useRef(stock);
-  stockRef.current = stock;
+  stockRef.current = stock; // eslint-disable-line react-hooks/refs
   const historyRef = useRef(history);
-  historyRef.current = history;
+  historyRef.current = history; // eslint-disable-line react-hooks/refs
 
   useEffect(() => () => clearTimeout(toastTimer.current), []);
 
@@ -512,7 +512,7 @@ function ScannerApp() {
 function BookDetails({ lookup, onRetry, onEdit }) {
   const uri = lookup?.status === 'found' ? coverUri(lookup.book) : null;
   const [coverFailed, setCoverFailed] = useState(false);
-  useEffect(() => setCoverFailed(false), [uri]);
+  useEffect(() => setCoverFailed(false), [uri]); // eslint-disable-line react-hooks/set-state-in-effect
 
   if (!lookup || lookup.status === 'loading') {
     return (

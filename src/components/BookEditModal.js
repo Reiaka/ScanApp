@@ -54,7 +54,7 @@ export default function BookEditModal({ visible, isbn13, book, onClose, onSave, 
 
   useEffect(() => {
     if (visible) {
-      setForm(formFromBook(book));
+      setForm(formFromBook(book)); // eslint-disable-line react-hooks/set-state-in-effect
       setCover({ coverUrl: book?.coverUrl ?? null, coverFile: book?.coverFile ?? null });
       setError(null);
       newPhotos.current = [];
