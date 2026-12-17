@@ -3,12 +3,17 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 /**
  * Liste d'objets (avec un champ isbn13) conservée sur le téléphone.
- * S'utilise comme useState : const [list, setList] = usePersistedList('clé').
+ * S'utilise comme useState : const [list, setList, ready] = usePersistedList('clé').
+ *
+ * Ne pas modifier la liste tant que ready est faux : la modification serait calculée
+ * sur une liste vide, puis remplacée par les données lues.
  */
 export function usePersistedList(key) {
   const [list, setList] = useState([]);
   // Tant que la lecture n'a pas réussi, on n'écrit rien (évite d'écraser les données).
   const loaded = useRef(false);
+  // Lecture terminée, réussie ou non.
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -24,14 +29,12 @@ export function usePersistedList(key) {
         }
         if (cancelled) return;
         loaded.current = true;
-        // Garde ce qui a été modifié pendant le chargement.
-        setList((current) => [
-          ...current,
-          ...stored.filter((s) => !current.some((c) => c.isbn13 === s.isbn13)),
-        ]);
+        setList(stored);
+        setReady(true);
       })
       .catch(() => {
         // Stockage indisponible : la liste reste en mémoire pour cette session.
+        if (!cancelled) setReady(true);
       });
 
     return () => {
@@ -45,5 +48,5 @@ export function usePersistedList(key) {
     }
   }, [key, list]);
 
-  return [list, setList];
+  return [list, setList, ready];
 }

@@ -33,7 +33,7 @@ import StockScreen from './src/screens/StockScreen';
 import ManualEntryModal from './src/components/ManualEntryModal';
 import QuantityStepper from './src/components/QuantityStepper';
 import BookEditModal from './src/components/BookEditModal';
-import { coverUri } from './src/services/covers';
+import { coverUri, deleteCoverPhoto } from './src/services/covers';
 
 // Modes de scan
 //  - view : affiche la fiche du livre (quantité modifiable sur la fiche)
@@ -74,8 +74,8 @@ function ScannerApp() {
   const [showManual, setShowManual] = useState(false);
   const [editing, setEditing] = useState(false);
 
-  const [history, setHistory] = usePersistedList(HISTORY_KEY);
-  const [stock, setStock] = usePersistedList(STOCK_KEY);
+  const [history, setHistory, historyReady] = usePersistedList(HISTORY_KEY);
+  const [stock, setStock, stockReady] = usePersistedList(STOCK_KEY);
 
   // onBarcodeScanned se déclenche plusieurs fois par seconde :
   // ce verrou évite de traiter plusieurs fois le même livre en mode Fiche.
@@ -125,11 +125,25 @@ function ScannerApp() {
     setEditing(false);
   };
 
-  // Abandonne la saisie manuelle et relance la recherche en ligne.
-  const resetToOnline = () => {
-    storeBook(result.isbn13, null, true);
+  // Remplace la saisie manuelle par les infos en ligne, seulement si la recherche aboutit.
+  const resetToOnline = async () => {
+    const { isbn13 } = result;
+    const manualBook = lookup.book;
+    const id = ++requestId.current;
     setEditing(false);
-    loadBook(result.isbn13);
+    setLookup({ status: 'loading' });
+    try {
+      const online = await fetchBookInfo(isbn13);
+      // Fiche quittée entre-temps : on garde la saisie (elle a pu être modifiée depuis).
+      if (id !== requestId.current) return;
+      storeBook(isbn13, online, true);
+      deleteCoverPhoto(manualBook.coverFile);
+      setLookup(online ? { status: 'found', book: online } : { status: 'notfound' });
+    } catch {
+      if (id !== requestId.current) return;
+      setLookup({ status: 'found', book: manualBook });
+      showToast('Recherche impossible : saisie manuelle conservée', 'warn');
+    }
   };
 
   // Recherche affichée sur la fiche
@@ -272,6 +286,16 @@ function ScannerApp() {
 
   const changeQuantity = (isbn, quantity, book) =>
     setStock((s) => setQuantity(s, isbn, quantity, book));
+
+  // Rien n'est modifiable avant la lecture des données enregistrées (sinon on les écraserait).
+  if (!historyReady || !stockReady) {
+    return (
+      <View style={styles.center}>
+        <StatusBar style="light" />
+        <ActivityIndicator color="#fff" />
+      </View>
+    );
+  }
 
   if (screen === 'history') {
     return (
@@ -449,7 +473,7 @@ function ScannerApp() {
               <Text style={styles.stockLabel}>En stock</Text>
               <QuantityStepper
                 value={getQuantity(stock, result.isbn13)}
-                onChange={(q) => changeQuantity(result, q, book)}
+                onChange={(q) => changeQuantity(result, q, book ?? knownBook(result.isbn13))}
               />
             </View>
 

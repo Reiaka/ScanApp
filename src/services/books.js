@@ -9,7 +9,8 @@ async function getJson(url) {
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
     const res = await fetch(url, { signal: controller.signal });
-    if (!res.ok) return null;
+    // Une erreur du serveur (quota, panne) ne veut pas dire que le livre est introuvable.
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return await res.json();
   } finally {
     clearTimeout(timer);
@@ -58,8 +59,8 @@ async function fromGoogleBooks(isbn) {
 
 /**
  * Retourne { title, subtitle, authors[], publisher, publishedDate, coverUrl, source }
- * ou null si le livre est introuvable. Lève une erreur en cas de problème réseau
- * sur toutes les sources.
+ * ou null si le livre est introuvable. Lève une erreur si rien n'a été trouvé et
+ * qu'au moins une source n'a pas pu répondre (réseau ou erreur du serveur).
  */
 export async function fetchBookInfo(isbn13) {
   let networkError = null;
