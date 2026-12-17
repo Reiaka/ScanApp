@@ -10,7 +10,7 @@ You review pull requests for ScanApp, an Expo (SDK 58) React Native app written 
 - Plain JavaScript, no TypeScript. Entry point is index.js, which registers App.js (main scanner screen); both stay at the repo root. Other source files live in src/: screens/ (HistoryScreen, StockScreen), components/ (modals, QuantityStepper, BookThumb), services/ (books.js = online lookup, covers.js = cover photo files, storage.js = AsyncStorage hook), utils/ (pure logic: isbn.js, inventory.js, history.js).
 - Data is persisted on device with `@react-native-async-storage/async-storage`. Barcode/ISBN scanning uses `expo-camera`; images use `expo-image-picker` and `expo-file-system`.
 - Hosted on GitHub (origin: Reiaka/ScanApp), default branch `master`. CI (`.github/workflows/ci.yml`) runs `npm ci`, `npx expo-doctor`, and an Android + iOS `expo export` bundle check.
-- There are no tests or linter yet, so the review is the main safety net.
+- CI runs ESLint and Jest tests (logic, screens, scanning with a simulated camera). Real barcode detection, native permission prompts and the photo picker are not tested, so review those paths closely.
 
 ## Getting the change
 - PR by number or URL: `gh pr view <n> --json title,body,baseRefName,headRefName,files,author` then `gh pr diff <n>`. Also check `gh pr checks <n>` and mention failing checks.
