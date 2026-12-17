@@ -16,7 +16,7 @@ Application mobile (Android et iOS) pour scanner le code-barres des livres, retr
 ## Démarrage
 
 Il faut [Node.js](https://nodejs.org) 22 (22.13 ou plus récent) et un téléphone avec [Expo Go](https://expo.dev/go) compatible SDK 58, ou un émulateur. Un vrai téléphone est préférable pour scanner.
-Il faut [Node.js](https://nodejs.org) 22.13 ou plus récent en version 22 (ou 24.3+), et un téléphone avec [Expo Go](https://expo.dev/go) compatible SDK 58, ou un émulateur. Un vrai téléphone est préférable pour scanner.
+
 ```bash
 git clone https://github.com/Reiaka/ScanApp.git
 cd ScanApp
