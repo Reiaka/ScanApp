@@ -1,0 +1,47 @@
+name: EAS Preview Build
+
+# Each run uses EAS build credits, so it never starts on ordinary pushes or PRs.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      # The version testers see comes from app.json, not from the tag.
+      - name: Check that the tag matches the app.json version
+        if: github.ref_type == 'tag'
+        run: |
+          version="$(jq -r .expo.version app.json)"
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match app.json version $version. Update app.json, then tag again."
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # A tag or a manual run can point to a commit CI never checked.
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test -- --ci
+
+      # The build runs on EAS; this job only queues it. The log links to the build page.
+      - name: Queue Android preview build (APK)
+        run: npx --yes eas-cli@28 build --platform android --profile preview --non-interactive --no-wait
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
