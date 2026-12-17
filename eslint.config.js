@@ -3,7 +3,7 @@ const expoConfig = require('eslint-config-expo/flat');
 const globals = require('globals');
 
 module.exports = defineConfig([
-  globalIgnores(['dist/*', '.expo/*', 'web-build/*']),
+  globalIgnores(['dist/*', '.expo/*', 'web-build/*', 'coverage/*']),
   expoConfig,
   {
     rules: {
