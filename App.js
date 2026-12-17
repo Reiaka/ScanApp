@@ -198,8 +198,8 @@ function ScannerApp() {
     locked.current = true;
     setHint(null);
     setResult(isbn);
-    setHistory((h) => addEntry(h, isbn));
     const book = knownBook(isbn.isbn13);
+    setHistory((h) => addEntry(h, isbn, book));
     if (book) {
       requestId.current++;
       setLookup({ status: 'found', book });
@@ -213,7 +213,7 @@ function ScannerApp() {
     const book = knownBook(isbn.isbn13);
     const name = book?.title ?? `ISBN ${isbn.isbn13}`;
     const before = getQuantity(stockRef.current, isbn.isbn13);
-    setHistory((h) => addEntry(h, isbn));
+    setHistory((h) => addEntry(h, isbn, book));
 
     if (delta < 0 && before === 0) {
       haptic(Haptics.NotificationFeedbackType.Warning);

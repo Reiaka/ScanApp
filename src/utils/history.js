@@ -5,10 +5,13 @@
 export const HISTORY_KEY = 'scanapp:history:v1';
 export const MAX_ENTRIES = 500;
 
-/** Ajoute (ou remonte en tête) un livre. Un même ISBN n'apparaît qu'une fois. */
-export function addEntry(list, { isbn13, isbn10 }, now = Date.now()) {
+/**
+ * Ajoute (ou remonte en tête) un livre. Un même ISBN n'apparaît qu'une fois.
+ * book : infos déjà connues (ex. par le stock), utilisées si l'historique n'en a pas.
+ */
+export function addEntry(list, { isbn13, isbn10 }, book = null, now = Date.now()) {
   const existing = list.find((e) => e.isbn13 === isbn13);
-  const entry = { isbn13, isbn10, scannedAt: now, book: existing?.book ?? null };
+  const entry = { isbn13, isbn10, scannedAt: now, book: existing?.book ?? book };
   return [entry, ...list.filter((e) => e.isbn13 !== isbn13)].slice(0, MAX_ENTRIES);
 }
 
