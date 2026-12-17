@@ -5,9 +5,9 @@
   "main": "index.js",
   "scripts": {
     "setup": "expo install react react-native expo-camera expo-status-bar",
-    "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
+    "start": "expo start --go",
+    "android": "expo start --go --android",
+    "ios": "expo start --go --ios",
     "test": "jest",
     "lint": "eslint . --max-warnings 0"
   },
@@ -15,6 +15,7 @@
     "@react-native-async-storage/async-storage": "2.2.0",
     "expo": "~58.1.4",
     "expo-camera": "~58.0.15",
+    "expo-dev-client": "~58.0.23",
     "expo-file-system": "~58.0.18",
     "expo-haptics": "~58.0.8",
     "expo-image-picker": "~58.0.10",

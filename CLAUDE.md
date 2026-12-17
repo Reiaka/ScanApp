@@ -6,14 +6,17 @@ App mobile Expo (SDK 58, React Native) : scan d'ISBN, fiche du livre, gestion de
 
 ```bash
 npm ci                      # installer (Node 22, comme la CI)
-npm start                   # Metro ; aussi : npm run android / npm run ios
+npm start                   # Metro + Expo Go ; aussi : npm run android / npm run ios
+npx expo start --dev-client # avec un build EAS "development" installé
 npm test                    # Jest ; un seul fichier : npm test -- src/utils/__tests__/isbn.test.js
 npm run lint                # ESLint, les avertissements font échouer
 npx expo-doctor             # cohérence des dépendances
 npx expo export --platform android --platform ios --output-dir dist   # vérifie que le bundle compile
 ```
 
-La CI (`.github/workflows/ci.yml`) lance lint, tests, expo-doctor et export. Il n'y a pas encore d'`eas.json`, donc pas de build EAS configuré.
+La CI (`.github/workflows/ci.yml`) lance lint, tests, expo-doctor et export.
+
+Builds EAS (`eas.json`), à lancer à la main : `npx eas-cli build --platform android --profile preview` (APK à partager). Profils : `development`, `preview`, `production`. Chaque build consomme des crédits : ne pas en lancer sans accord.
 
 ## Organisation
 
