@@ -23,15 +23,15 @@ Builds EAS (`eas.json`) : l'APK `preview` se lance depuis GitHub (Actions > EAS 
 - `index.js` enregistre `App.js` : écran de scan, état global, navigation (simple état `screen`, sans bibliothèque).
 - `src/screens/`, `src/components/` : affichage ; données et callbacks arrivent par props depuis `App.js`.
 - `src/services/` : effets de bord. `books.js` (Open Library, puis Google Books), `covers.js` (fichiers photo), `storage.js` (`usePersistedList`, AsyncStorage).
-- `src/utils/` : fonctions pures sur les ISBN, le stock et l'historique.
+- `src/utils/` : fonctions pures sur les ISBN et le stock.
 
 ## Règles à respecter
 
 - **Stockage** : ne pas renommer les clés `scanapp:*:v1` ni changer la forme des données sans migration. Ne rien modifier tant que `ready` (3e valeur de `usePersistedList`) est faux, sinon les données sont perdues.
 - **Listes** : `isbn13` est l'identifiant. Passer par les fonctions de `utils/`, avec une mise à jour fonctionnelle (`setStock((s) => ...)`).
 - **Saisie manuelle** (`book.manual`) : jamais écrasée par une recherche en ligne, sauf `force = true`.
-- **Recherches** : `fetchBookInfo` renvoie `null` si le livre est introuvable et lève une erreur si une source n'a pas répondu ; garder la distinction. Après un `await`, vérifier `requestId` avant de modifier l'affichage (`setLookup`) ; dans `loadBook`, le livre trouvé est enregistré même si l'écran a changé.
-- **Caméra** : `onBarcodeScanned` se déclenche en rafale ; conserver `locked` et `SAME_BOOK_GAP_MS`. Les callbacks lisent `stockRef` / `historyRef`.
+- **Recherches** : `fetchBookInfo` renvoie `null` si le livre est introuvable et lève une erreur si une source n'a pas répondu ; garder la distinction. Après un `await`, vérifier `requestId` avant de modifier l'affichage (`setLookup`) ; dans `loadBook`, un livre en stock est complété même si l'écran a changé.
+- **Caméra** : `onBarcodeScanned` se déclenche en rafale ; conserver `locked` et `SAME_BOOK_GAP_MS`. Les callbacks lisent `stockRef`.
 - **Couvertures** : enregistrer un chemin relatif (`coverFile`), car le chemin absolu change sur iOS après une mise à jour.
 
 ## Conventions

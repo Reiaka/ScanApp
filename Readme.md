@@ -11,7 +11,6 @@ Application mobile (Android et iOS) pour scanner le code-barres des livres, retr
 - **Informations automatiques** (titre, auteurs, éditeur, couverture) depuis Open Library, puis Google Books.
 - **Saisie manuelle** d'un ISBN-10 ou ISBN-13, et correction des fiches, avec photo de couverture.
 - **Stock** : recherche par titre, auteur ou ISBN, quantités modifiables, export CSV (séparateur `;`, adapté à Excel en français).
-- **Historique** des 500 derniers livres scannés.
 
 ## Démarrage
 
@@ -30,7 +29,7 @@ Avec un émulateur : `npm run android`, ou `npm run ios` (macOS uniquement).
 
 ## Données et connexion
 
-Le stock, l'historique et les photos sont enregistrés uniquement sur le téléphone : il n'y a ni compte ni synchronisation, et désinstaller l'application peut les effacer. L'export CSV permet de garder une copie du stock, mais pas de le réimporter.
+Le stock et les photos sont enregistrés uniquement sur le téléphone : il n'y a ni compte ni synchronisation, et désinstaller l'application peut les effacer. L'export CSV permet de garder une copie du stock, mais pas de le réimporter.
 
 Une connexion internet sert à rechercher les livres et à afficher les couvertures en ligne. L'ISBN est alors envoyé à Open Library et, si besoin, à Google Books. Le scan et la gestion du stock fonctionnent hors ligne.
 
@@ -45,10 +44,10 @@ Ces vérifications, ainsi que la compilation du bundle Android et iOS, sont lanc
 
 ```
 App.js            écran de scan et état de l'application
-src/screens/      écrans Stock et Historique
+src/screens/      écran Stock
 src/components/   fenêtres de saisie et composants réutilisables
 src/services/     recherche en ligne, photos, sauvegarde
-src/utils/        logique ISBN, stock et historique
+src/utils/        logique ISBN et stock
 ```
 
 Les conventions du projet sont décrites dans [CLAUDE.md](CLAUDE.md).

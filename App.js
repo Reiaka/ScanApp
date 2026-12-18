@@ -18,7 +18,6 @@ import {
 import { parseIsbn } from './src/utils/isbn';
 import { fetchBookInfo } from './src/services/books';
 import { usePersistedList } from './src/services/storage';
-import { HISTORY_KEY, addEntry, removeEntry, setEntryBook } from './src/utils/history';
 import {
   STOCK_KEY,
   adjustQuantity,
@@ -28,7 +27,6 @@ import {
   setQuantity,
   totalUnits,
 } from './src/utils/inventory';
-import HistoryScreen from './src/screens/HistoryScreen';
 import StockScreen from './src/screens/StockScreen';
 import ManualEntryModal from './src/components/ManualEntryModal';
 import QuantityStepper from './src/components/QuantityStepper';
@@ -70,11 +68,10 @@ function ScannerApp() {
   const [lookup, setLookup] = useState(null);
   const [mode, setMode] = useState('view');
   const [toast, setToast] = useState(null); // { text, kind: 'in' | 'out' | 'warn' }
-  const [screen, setScreen] = useState('scan'); // 'scan' | 'history' | 'stock'
+  const [screen, setScreen] = useState('scan'); // 'scan' | 'stock'
   const [showManual, setShowManual] = useState(false);
   const [editing, setEditing] = useState(false);
 
-  const [history, setHistory, historyReady] = usePersistedList(HISTORY_KEY);
   const [stock, setStock, stockReady] = usePersistedList(STOCK_KEY);
 
   // onBarcodeScanned se déclenche plusieurs fois par seconde :
@@ -87,51 +84,37 @@ function ScannerApp() {
   const fetching = useRef(new Set());
   const toastTimer = useRef(null);
 
-  // Copies toujours à jour, lisibles depuis les callbacks de la caméra.
+  // Copie toujours à jour, lisible depuis les callbacks de la caméra.
   const stockRef = useRef(stock);
   stockRef.current = stock; // eslint-disable-line react-hooks/refs
-  const historyRef = useRef(history);
-  historyRef.current = history; // eslint-disable-line react-hooks/refs
 
   useEffect(() => () => clearTimeout(toastTimer.current), []);
 
-  // Supprime les photos de couverture qui ne sont plus utilisées ni par l'historique,
-  // ni par le stock, ni par la fiche affichée.
+  // Supprime les photos de couverture qui ne sont plus utilisées ni par le stock,
+  // ni par la fiche affichée.
   const usedCovers = useRef(new Set());
   useEffect(() => {
-    const books = [...history.map((e) => e.book), ...stock.map((i) => i.book), lookup?.book];
+    const books = [...stock.map((i) => i.book), lookup?.book];
     const used = new Set(books.map((b) => b?.coverFile).filter(Boolean));
     usedCovers.current.forEach((file) => {
       if (!used.has(file)) deleteCoverPhoto(file);
     });
     usedCovers.current = used;
-  }, [history, stock, lookup]);
+  }, [stock, lookup]);
 
   const currentMode = MODES.find((m) => m.key === mode);
 
   const knownBook = (isbn13) =>
-    stockRef.current.find((i) => i.isbn13 === isbn13)?.book ??
-    historyRef.current.find((e) => e.isbn13 === isbn13)?.book ??
-    null;
+    stockRef.current.find((i) => i.isbn13 === isbn13)?.book ?? null;
 
-  // force = true : remplace aussi une saisie manuelle.
-  const storeBook = (isbn13, book, force = false) => {
-    setHistory((h) => setEntryBook(h, isbn13, book, force));
+  // Sans effet si le livre n'est pas en stock. force = true : remplace aussi une saisie manuelle.
+  const storeBook = (isbn13, book, force = false) =>
     setStock((s) => setItemBook(s, isbn13, book, force));
-  };
 
-  // Enregistre les infos saisies à la main pour le livre affiché.
+  // Enregistre les infos saisies à la main pour le livre affiché. Hors stock, elles restent
+  // sur la fiche et sont enregistrées quand on fixe une quantité.
   const saveManualBook = (book) => {
-    const isbn = result;
-    setHistory((h) =>
-      setEntryBook(
-        h.some((e) => e.isbn13 === isbn.isbn13) ? h : addEntry(h, isbn),
-        isbn.isbn13,
-        book,
-        true
-      )
-    );
-    setStock((s) => setItemBook(s, isbn.isbn13, book, true));
+    storeBook(result.isbn13, book, true);
     requestId.current++;
     setLookup({ status: 'found', book });
     setEditing(false);
@@ -163,7 +146,7 @@ function ScannerApp() {
     setLookup({ status: 'loading' });
     try {
       const book = await fetchBookInfo(isbn13);
-      // Le livre est enregistré même si l'écran a changé entre-temps.
+      // Un livre en stock est complété même si l'écran a changé entre-temps.
       if (book) storeBook(isbn13, book);
       if (id !== requestId.current) return;
       setLookup(book ? { status: 'found', book } : { status: 'notfound' });
@@ -199,7 +182,6 @@ function ScannerApp() {
     setHint(null);
     setResult(isbn);
     const book = knownBook(isbn.isbn13);
-    setHistory((h) => addEntry(h, isbn, book));
     if (book) {
       requestId.current++;
       setLookup({ status: 'found', book });
@@ -213,7 +195,6 @@ function ScannerApp() {
     const book = knownBook(isbn.isbn13);
     const name = book?.title ?? `ISBN ${isbn.isbn13}`;
     const before = getQuantity(stockRef.current, isbn.isbn13);
-    setHistory((h) => addEntry(h, isbn, book));
 
     if (delta < 0 && before === 0) {
       haptic(Haptics.NotificationFeedbackType.Warning);
@@ -280,7 +261,7 @@ function ScannerApp() {
     locked.current = false;
   };
 
-  // Ouvre un livre de l'historique ou du stock dans la fiche.
+  // Ouvre un livre du stock dans la fiche.
   const openItem = (item) => {
     requestId.current++;
     locked.current = true;
@@ -299,27 +280,12 @@ function ScannerApp() {
     setStock((s) => setQuantity(s, isbn, quantity, book));
 
   // Rien n'est modifiable avant la lecture des données enregistrées (sinon on les écraserait).
-  if (!historyReady || !stockReady) {
+  if (!stockReady) {
     return (
       <View style={styles.center}>
         <StatusBar style="light" />
         <ActivityIndicator color="#fff" />
       </View>
-    );
-  }
-
-  if (screen === 'history') {
-    return (
-      <>
-        <StatusBar style="dark" />
-        <HistoryScreen
-          history={history}
-          onClose={() => setScreen('scan')}
-          onOpen={openItem}
-          onDelete={(isbn13) => setHistory((h) => removeEntry(h, isbn13))}
-          onClear={() => setHistory([])}
-        />
-      </>
     );
   }
 
@@ -357,11 +323,6 @@ function ScannerApp() {
         <Pressable style={styles.secondary} onPress={() => setScreen('stock')}>
           <Text style={styles.secondaryText}>Voir le stock ({totalUnits(stock)})</Text>
         </Pressable>
-        {!!history.length && (
-          <Pressable style={styles.secondary} onPress={() => setScreen('history')}>
-            <Text style={styles.secondaryText}>Voir l'historique ({history.length})</Text>
-          </Pressable>
-        )}
       </View>
     );
   }
@@ -400,9 +361,6 @@ function ScannerApp() {
 
       {/* Barre du haut, sous le notch / la barre d'état */}
       <View style={[styles.topBar, { top: insets.top + 8 }]}>
-        <Pressable style={styles.pill} onPress={() => setScreen('history')} hitSlop={8}>
-          <Text style={styles.pillText}>Historique</Text>
-        </Pressable>
         <Pressable style={styles.pill} onPress={() => setScreen('stock')} hitSlop={8}>
           <Text style={styles.pillText}>Stock ({totalUnits(stock)})</Text>
         </Pressable>

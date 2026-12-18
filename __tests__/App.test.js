@@ -3,7 +3,6 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 import { useCameraPermissions } from 'expo-camera';
 import App from '../App';
 import { fetchBookInfo } from '../src/services/books';
-import { HISTORY_KEY } from '../src/utils/history';
 import { STOCK_KEY } from '../src/utils/inventory';
 
 // Fausse caméra : une simple vue qui garde les props reçues (dont onBarcodeScanned).
@@ -40,9 +39,8 @@ const scanner = () => screen.getByTestId('camera').props.onBarcodeScanned;
 const scan = (data) => act(async () => scanner()({ data, type: 'ean13' }));
 const wait = (ms) => act(async () => jest.advanceTimersByTime(ms));
 
-async function openApp({ stock = [], history = [] } = {}) {
+async function openApp({ stock = [] } = {}) {
   await AsyncStorage.setItem(STOCK_KEY, JSON.stringify(stock));
-  await AsyncStorage.setItem(HISTORY_KEY, JSON.stringify(history));
   await render(<App />);
   await screen.findByText('Entrée +1');
 }
@@ -59,14 +57,13 @@ afterEach(() => {
 });
 
 describe('mode Fiche', () => {
-  test('un ISBN ouvre la fiche, met la caméra en pause et enregistre le livre', async () => {
+  test('un ISBN ouvre la fiche, met la caméra en pause et ne modifie pas le stock', async () => {
     await openApp();
     await scan(PRINCE.isbn13);
 
     expect(await screen.findByText('Le Petit Prince')).toBeTruthy();
     expect(screen.getByText(PRINCE.isbn10)).toBeTruthy();
     expect(scanner()).toBeUndefined();
-    expect(await saved(HISTORY_KEY)).toMatchObject([{ ...PRINCE, book: BOOK }]);
     expect(await saved(STOCK_KEY)).toEqual([]);
   });
 
@@ -77,8 +74,9 @@ describe('mode Fiche', () => {
       onScan({ data: PRINCE.isbn13 });
       onScan({ data: OTHER.isbn13 });
     });
-    expect(await saved(HISTORY_KEY)).toMatchObject([PRINCE]);
-    expect(await saved(HISTORY_KEY)).toHaveLength(1);
+    expect(await screen.findByText(PRINCE.isbn13)).toBeTruthy();
+    expect(screen.queryByText(OTHER.isbn13)).toBeNull();
+    expect(fetchBookInfo).toHaveBeenCalledTimes(1);
   });
 
   test("un code-barres qui n'est pas un livre affiche un message", async () => {
@@ -86,7 +84,7 @@ describe('mode Fiche', () => {
     await scan('4006381333931');
     expect(screen.getByText(/4006381333931 : ce n'est pas un ISBN/)).toBeTruthy();
     expect(scanner()).toBeDefined();
-    expect(await saved(HISTORY_KEY)).toEqual([]);
+    expect(fetchBookInfo).not.toHaveBeenCalled();
   });
 
   test('« Scanner un autre livre » relance la caméra', async () => {
@@ -95,7 +93,6 @@ describe('mode Fiche', () => {
     await press('Scanner un autre livre');
     await scan(OTHER.isbn13);
     expect(await screen.findByText(OTHER.isbn13)).toBeTruthy();
-    expect(await saved(HISTORY_KEY)).toHaveLength(2);
   });
 
   test('un livre déjà connu est affiché sans recherche en ligne', async () => {
@@ -104,6 +101,23 @@ describe('mode Fiche', () => {
     expect(screen.getByText('Le Petit Prince')).toBeTruthy();
     expect(screen.getByLabelText('Quantité').props.value).toBe('4');
     expect(fetchBookInfo).not.toHaveBeenCalled();
+  });
+
+  test("une saisie manuelle hors stock est enregistrée quand on fixe la quantité", async () => {
+    fetchBookInfo.mockResolvedValue(null);
+    await openApp();
+    await scan(PRINCE.isbn13);
+    await fireEvent.press(await screen.findByText('Saisir les infos du livre'));
+    // Premier champ du formulaire : le titre.
+    await fireEvent.changeText(screen.getAllByDisplayValue('')[0], 'Mon titre');
+    await press('Enregistrer');
+    expect(await screen.findByText('Mon titre')).toBeTruthy();
+    expect(await saved(STOCK_KEY)).toEqual([]);
+
+    await fireEvent.press(screen.getByText('+'));
+    expect(await saved(STOCK_KEY)).toMatchObject([
+      { ...PRINCE, quantity: 1, book: { title: 'Mon titre', manual: true } },
+    ]);
   });
 
   test('livre introuvable', async () => {
@@ -204,22 +218,15 @@ describe('modes Entrée et Sortie', () => {
 });
 
 describe('données enregistrées', () => {
-  test.each([
-    ['stock', STOCK_KEY],
-    ['historique', HISTORY_KEY],
-  ])("%s : rien n'est utilisable ni écrit avant la fin de la lecture", async (_label, slowKey) => {
-    const data = {
-      [STOCK_KEY]: [stockItem(PRINCE, 7)],
-      [HISTORY_KEY]: [{ ...OTHER, scannedAt: 1, book: BOOK }],
-    };
-    await AsyncStorage.setItem(STOCK_KEY, JSON.stringify(data[STOCK_KEY]));
-    await AsyncStorage.setItem(HISTORY_KEY, JSON.stringify(data[HISTORY_KEY]));
+  test("rien n'est utilisable ni écrit avant la fin de la lecture", async () => {
+    const stock = [stockItem(PRINCE, 7)];
+    await AsyncStorage.setItem(STOCK_KEY, JSON.stringify(stock));
 
     const realGetItem = AsyncStorage.getItem.getMockImplementation();
     let finishReading;
     AsyncStorage.getItem.mockImplementation((key) =>
-      key === slowKey
-        ? new Promise((resolve) => (finishReading = () => resolve(JSON.stringify(data[key]))))
+      key === STOCK_KEY
+        ? new Promise((resolve) => (finishReading = () => resolve(JSON.stringify(stock))))
         : realGetItem(key)
     );
     AsyncStorage.setItem.mockClear();
@@ -227,15 +234,14 @@ describe('données enregistrées', () => {
     try {
       await render(<App />);
       expect(screen.queryByTestId('camera')).toBeNull();
-      expect(AsyncStorage.setItem).not.toHaveBeenCalledWith(slowKey, expect.anything());
+      expect(AsyncStorage.setItem).not.toHaveBeenCalledWith(STOCK_KEY, expect.anything());
       await act(async () => finishReading());
     } finally {
       AsyncStorage.getItem.mockImplementation(realGetItem);
     }
 
     expect(await screen.findByText('Stock (7)')).toBeTruthy();
-    expect(await saved(STOCK_KEY)).toEqual(data[STOCK_KEY]);
-    expect(await saved(HISTORY_KEY)).toEqual(data[HISTORY_KEY]);
+    expect(await saved(STOCK_KEY)).toEqual(stock);
   });
 });
 

@@ -7,7 +7,7 @@ tools: Read, Grep, Glob, Edit, Write, Bash
 You maintain the CI/CD pipeline for ScanApp, an Expo (SDK 58) React Native app.
 
 ## Project facts
-- Plain JavaScript, no TypeScript. Entry point is index.js, which registers App.js (main scanner screen); both stay at the repo root. Other source files live in src/: screens/ (HistoryScreen, StockScreen), components/ (modals, QuantityStepper, BookThumb), services/ (books.js = online lookup, covers.js = cover photo files, storage.js = AsyncStorage hook), utils/ (pure logic: isbn.js, inventory.js, history.js).
+- Plain JavaScript, no TypeScript. Entry point is index.js, which registers App.js (main scanner screen); both stay at the repo root. Other source files live in src/: screens/ (StockScreen), components/ (modals, QuantityStepper, BookThumb), services/ (books.js = online lookup, covers.js = cover photo files, storage.js = AsyncStorage hook), utils/ (pure logic: isbn.js, inventory.js).
 - Dependencies are locked in package-lock.json: install with `npm ci`, never `npm install`, in CI.
 - Hosted on GitHub (origin: Reiaka/ScanApp), default branch `master`.
 - Linked to EAS: owner `reiakas-team`, projectId in app.json `extra.eas.projectId`. Bundle id / package: `com.scanapp.isbn`.
