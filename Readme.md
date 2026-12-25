@@ -10,7 +10,7 @@ Application mobile (Android et iOS) pour scanner le code-barres des livres, retr
   - *Sortie −1* : chaque livre scanné retire un exemplaire.
 - **Informations automatiques** (titre, auteurs, éditeur, couverture) depuis Open Library, puis Google Books.
 - **Saisie manuelle** d'un ISBN-10 ou ISBN-13, et correction des fiches, avec photo de couverture.
-- **Stock** : recherche par titre, auteur ou ISBN, quantités modifiables, export CSV (séparateur `;`, adapté à Excel en français).
+- **Stock** : recherche par titre, auteur ou ISBN, quantités modifiables, export dans un fichier CSV (séparateur `;`, adapté à Excel en français).
 - **Historique** des 500 derniers livres scannés.
 
 ## Démarrage

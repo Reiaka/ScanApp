@@ -1,8 +1,10 @@
-import { Alert, Share } from 'react-native';
+import { Alert } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import StockScreen from '../StockScreen';
+import { exportStockCsv } from '../../services/exportStock';
 
 jest.mock('../../services/covers', () => ({ coverUri: () => null }));
+jest.mock('../../services/exportStock', () => ({ exportStockCsv: jest.fn() }));
 
 const item = (isbn13, title, quantity) => ({
   isbn13,
@@ -27,7 +29,7 @@ async function open(stock) {
 
 beforeEach(() => {
   jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-  jest.spyOn(Share, 'share').mockResolvedValue({});
+  exportStockCsv.mockReset().mockResolvedValue();
 });
 afterEach(() => jest.restoreAllMocks());
 
@@ -35,7 +37,7 @@ test('stock vide', async () => {
   await open([]);
   expect(screen.getByText(/Le stock est vide/)).toBeTruthy();
   await fireEvent.press(screen.getByText('Exporter'));
-  expect(Share.share).not.toHaveBeenCalled();
+  expect(exportStockCsv).not.toHaveBeenCalled();
 });
 
 test('la recherche filtre la liste', async () => {
@@ -68,7 +70,27 @@ test('exporte tout le stock en CSV, même pendant une recherche', async () => {
   await open([prince, ete]);
   await fireEvent.changeText(screen.getByPlaceholderText(/Rechercher/), 'ete');
   await fireEvent.press(screen.getByText('Exporter'));
-  const { message } = Share.share.mock.lastCall[0];
-  expect(message).toContain('Le Petit Prince');
-  expect(message).toContain('Été');
+  expect(exportStockCsv).toHaveBeenCalledWith([prince, ete]);
+  expect(Alert.alert).not.toHaveBeenCalled();
+});
+
+test("prévient si l'export échoue, puis permet de réessayer", async () => {
+  exportStockCsv.mockRejectedValueOnce(new Error('disque plein'));
+  await open([prince]);
+  await fireEvent.press(screen.getByText('Exporter'));
+  expect(Alert.alert.mock.lastCall[0]).toBe('Export impossible');
+  await fireEvent.press(screen.getByText('Exporter'));
+  expect(exportStockCsv).toHaveBeenCalledTimes(2);
+});
+
+test("ignore un second appui pendant l'export", async () => {
+  let finish;
+  exportStockCsv.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+  await open([prince]);
+  // fireEvent attend la fin de l'export : on ne l'attend qu'après l'avoir terminé.
+  const first = fireEvent.press(screen.getByText('Exporter'));
+  const second = fireEvent.press(screen.getByText('Exporter'));
+  finish();
+  await Promise.all([first, second]);
+  expect(exportStockCsv).toHaveBeenCalledTimes(1);
 });
