@@ -45,7 +45,8 @@
           "imageWidth": 288,
           "backgroundColor": "#2563eb"
         }
-      ]
+      ],
+      "expo-sharing"
     ],
     "extra": {
       "eas": {

@@ -1,10 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   Alert,
   FlatList,
   KeyboardAvoidingView,
   Pressable,
-  Share,
   StyleSheet,
   Text,
   TextInput,
@@ -13,7 +12,8 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BookThumb from '../components/BookThumb';
 import QuantityStepper from '../components/QuantityStepper';
-import { searchStock, sortByTitle, toCsv, totalUnits } from '../utils/inventory';
+import { searchStock, sortByTitle, totalUnits } from '../utils/inventory';
+import { exportStockCsv } from '../services/exportStock';
 
 export default function StockScreen({ stock, onClose, onOpen, onChangeQuantity, onDelete }) {
   const insets = useSafeAreaInsets();
@@ -22,11 +22,17 @@ export default function StockScreen({ stock, onClose, onOpen, onChangeQuantity, 
   const items = useMemo(() => searchStock(sortByTitle(stock), query), [stock, query]);
   const outOfStock = stock.filter((i) => i.quantity === 0).length;
 
+  // Un second appui pendant le partage provoquerait une erreur.
+  const exporting = useRef(false);
   const exportCsv = async () => {
+    if (exporting.current) return;
+    exporting.current = true;
     try {
-      await Share.share({ title: 'Stock ScanApp', message: toCsv(stock) });
+      await exportStockCsv(stock);
     } catch {
-      Alert.alert('Export impossible', 'Le partage a échoué.');
+      Alert.alert('Export impossible', "Le fichier CSV n'a pas pu être créé ou partagé.");
+    } finally {
+      exporting.current = false;
     }
   };
 

@@ -22,7 +22,7 @@ Builds EAS (`eas.json`) : l'APK `preview` se lance depuis GitHub (Actions > EAS 
 
 - `index.js` enregistre `App.js` : écran de scan, état global, navigation (simple état `screen`, sans bibliothèque).
 - `src/screens/`, `src/components/` : affichage ; données et callbacks arrivent par props depuis `App.js`.
-- `src/services/` : effets de bord. `books.js` (Open Library, puis Google Books), `covers.js` (fichiers photo), `storage.js` (`usePersistedList`, AsyncStorage).
+- `src/services/` : effets de bord. `books.js` (Open Library, puis Google Books), `covers.js` (fichiers photo), `exportStock.js` (fichier CSV et partage), `storage.js` (`usePersistedList`, AsyncStorage).
 - `src/utils/` : fonctions pures sur les ISBN, le stock et l'historique.
 
 ## Règles à respecter
