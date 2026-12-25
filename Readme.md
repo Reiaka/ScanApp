@@ -51,4 +51,4 @@ src/services/     recherche en ligne, photos, sauvegarde
 src/utils/        logique ISBN, stock et historique
 ```
 
-Les conventions du projet sont décrites dans [CLAUDE.md](CLAUDE.md).
+Les schémas des fonctions de l'application, des modules, du parcours d'un scan et des données sont dans [docs/architecture.md](docs/architecture.md). Les conventions du projet sont décrites dans [CLAUDE.md](CLAUDE.md).
